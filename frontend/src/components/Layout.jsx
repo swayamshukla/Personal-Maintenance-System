@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Settings,
   Sparkles,
   StickyNote,
   Sun,
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { to: '/work-tracker', label: 'Work Tracker', icon: Clock },
   { to: '/gym-tracker', label: 'Gym Tracker', icon: Dumbbell },
   { to: '/history', label: 'Activity History', icon: History },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 const Layout = () => {
