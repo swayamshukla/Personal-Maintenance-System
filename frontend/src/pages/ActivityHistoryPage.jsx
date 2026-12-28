@@ -7,6 +7,7 @@ import {
   Flame,
   History,
   Image as ImageIcon,
+  ListTodo,
   RotateCcw,
   Search,
   StickyNote,
@@ -27,6 +28,7 @@ const TYPE_OPTIONS = [
   { key: 'gym', label: 'Gym Workouts' },
   { key: 'habit', label: 'Habits' },
   { key: 'expense', label: 'Expenses' },
+  { key: 'task', label: 'Tasks' },
 ];
 
 const TYPE_STYLE = {
@@ -71,6 +73,12 @@ const TYPE_STYLE = {
     icon: Wallet,
     badge: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300',
     dot: 'bg-cyan-500',
+  },
+  task: {
+    label: 'Task',
+    icon: ListTodo,
+    badge: 'bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300',
+    dot: 'bg-fuchsia-500',
   },
 };
 

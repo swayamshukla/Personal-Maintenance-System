@@ -8,7 +8,9 @@ import {
   Flame,
   History,
   Image as ImageIcon,
+  Keyboard,
   LayoutDashboard,
+  ListTodo,
   LogOut,
   Menu,
   Moon,
@@ -25,12 +27,14 @@ import { useTheme } from '../context/ThemeContext';
 import { useTimer } from '../context/TimerContext';
 import { formatClock } from '../utils/format';
 import CommandPalette from './CommandPalette';
+import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/documents', label: 'Documents', icon: FileText },
   { to: '/pictures', label: 'Pictures', icon: ImageIcon },
   { to: '/notes', label: 'Notes', icon: StickyNote },
+  { to: '/tasks', label: 'Tasks', icon: ListTodo },
   { to: '/work-tracker', label: 'Work Tracker', icon: Clock },
   { to: '/gym-tracker', label: 'Gym Tracker', icon: Dumbbell },
   { to: '/habits', label: 'Daily Habits', icon: Flame },
@@ -45,6 +49,7 @@ const Layout = () => {
   const { activeSession, elapsedSeconds } = useTimer();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -52,6 +57,12 @@ const Layout = () => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+      } else if (
+        e.key === '?' &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
+      ) {
+        e.preventDefault();
+        setShortcutsOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -237,6 +248,16 @@ const Layout = () => {
 
             <button
               type="button"
+              onClick={() => setShortcutsOpen(true)}
+              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 sm:flex"
+              aria-label="Keyboard shortcuts"
+              title="Keyboard shortcuts (?)"
+            >
+              <Keyboard className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
               onClick={toggleTheme}
               className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               aria-label="Toggle theme"
@@ -256,6 +277,7 @@ const Layout = () => {
       </div>
 
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );
 };

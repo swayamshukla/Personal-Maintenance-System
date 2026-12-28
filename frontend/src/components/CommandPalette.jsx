@@ -5,6 +5,7 @@ import {
   FileText,
   Flame,
   Image as ImageIcon,
+  ListTodo,
   Search,
   StickyNote,
   Wallet,
@@ -19,6 +20,7 @@ const TYPE_ICON = {
   gym: Dumbbell,
   habit: Flame,
   expense: Wallet,
+  task: ListTodo,
 };
 
 const CommandPalette = ({ open, onClose }) => {
