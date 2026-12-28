@@ -33,6 +33,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
+import PomodoroWidget from '../components/PomodoroWidget';
 
 const WORK_CATEGORIES = ['Study', 'Coding', 'Project', 'Personal', 'Other'];
 const PIE_COLORS = ['#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#f59e0b'];
@@ -272,6 +273,9 @@ const WorkTrackerPage = () => {
           />
         </div>
       </div>
+
+      {/* Pomodoro Focus Mode */}
+      <PomodoroWidget />
 
       {/* Live Timer Card */}
       <div className="card overflow-hidden">
