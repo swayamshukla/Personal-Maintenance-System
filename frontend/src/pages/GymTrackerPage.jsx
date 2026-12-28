@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+  Download,
   Dumbbell,
   Flame,
   Pencil,
@@ -25,6 +26,7 @@ import toast from 'react-hot-toast';
 import api, { getApiError } from '../api/client';
 import { useTheme } from '../context/ThemeContext';
 import { formatDate, toDateInputValue } from '../utils/format';
+import { downloadCsv } from '../utils/exportCsv';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
@@ -150,6 +152,31 @@ const GymTrackerPage = () => {
     }
   };
 
+  const handleExportCsv = () => {
+    const workouts = data?.workouts || [];
+    if (!workouts.length) {
+      toast.error('No workouts to export.');
+      return;
+    }
+    downloadCsv(
+      `pms-workouts-${toDateInputValue()}.csv`,
+      ['Exercise', 'Category', 'Sets', 'Reps', 'Weight (kg)', 'Duration (min)', 'Calories', 'PR', 'Date', 'Notes'],
+      workouts.map((w) => [
+        w.exerciseName,
+        w.category,
+        w.sets,
+        w.reps,
+        w.weightKg || 0,
+        w.durationMinutes,
+        w.caloriesBurned ?? '',
+        w.isPR ? 'Yes' : 'No',
+        w.workoutDate ? new Date(w.workoutDate).toISOString().slice(0, 10) : '',
+        w.notes || '',
+      ])
+    );
+    toast.success('Workouts exported to CSV.');
+  };
+
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -184,10 +211,16 @@ const GymTrackerPage = () => {
             Log exercises, track sets, reps, weights, calories, and visualize weekly progress.
           </p>
         </div>
-        <button type="button" onClick={openCreate} className="btn-primary">
-          <Plus className="h-4 w-4" />
-          Log Workout
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={handleExportCsv} className="btn-secondary">
+            <Download className="h-4 w-4" />
+            Export CSV
+          </button>
+          <button type="button" onClick={openCreate} className="btn-primary">
+            <Plus className="h-4 w-4" />
+            Log Workout
+          </button>
+        </div>
       </div>
 
       {/* Stat Cards */}
@@ -392,9 +425,20 @@ const GymTrackerPage = () => {
                     className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
                   >
                     <td className="px-5 py-3.5">
-                      <p className="font-semibold text-slate-900 dark:text-white">
-                        {w.exerciseName}
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold text-slate-900 dark:text-white">
+                          {w.exerciseName}
+                        </p>
+                        {w.isPR && (
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
+                            title="Personal Record weight for this exercise"
+                          >
+                            <Trophy className="h-2.5 w-2.5" />
+                            PR
+                          </span>
+                        )}
+                      </div>
                       {w.notes && (
                         <p className="max-w-xs truncate text-xs text-slate-400">{w.notes}</p>
                       )}
