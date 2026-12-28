@@ -12,11 +12,12 @@ Manage your documents, photos, notes, focused work sessions, and gym workouts fr
 - **Dashboard** — Time-aware greeting with live clock, dynamic KPI cards (Documents, Pictures, Notes, Working Hours, Gym Activities), weekly productivity area chart (Recharts), recent activity feed, and quick actions.
 - **Document Management** — Upload PDF, DOCX, and PPTX files (max 20 MB), inline PDF preview, protected file downloads, edit metadata, delete (also cleans up stored file), search, and category filtering (`Personal`, `Academic`, `Professional`, `Financial`, `Other`).
 - **Picture Gallery** — Upload up to 10 images at once (`JPG`, `PNG`, `WEBP`, `GIF`), organize into custom albums, responsive grid, full-screen lightbox preview with keyboard navigation (`←`/`→`/`Esc`), download, search, and delete.
-- **Notes Management** — Create, edit, delete, search, pin/unpin notes to the top, assign categories and tags, filter by tag/category, and view creation & modification timestamps.
-- **Work Time Tracker** — Refresh-safe live timer backed by MongoDB (`running` / `paused` / `completed` states + server timestamp sync), header mini-timer indicator visible across all pages, work categories (`Study`, `Coding`, `Project`, `Personal`, `Other`), daily/weekly/total stats, Recharts bar & pie charts, and full session history.
-- **Gym Activity Tracker** — Log workouts with exercise name, category, sets, reps, weight (kg), duration (min), optional calories burned, workout date, and notes. Includes weekly duration & volume progress charts, search, edit, and delete.
+- **Notes Management** — Create, edit, delete, search, sort (Recently Updated / Newest / Title), copy to clipboard, pin/unpin notes to the top, assign categories and tags, filter by tag/category, and view creation & modification timestamps.
+- **Work Time Tracker** — Refresh-safe live timer backed by MongoDB (`running` / `paused` / `completed` states + server timestamp sync), header mini-timer indicator visible across all pages, daily focus goal progress bar, manual offline session logging, CSV export, work categories (`Study`, `Coding`, `Project`, `Personal`, `Other`), daily/weekly/total stats, Recharts bar & pie charts, and full session history.
+- **Gym Activity Tracker** — Log workouts with exercise name, category, sets, reps, weight (kg), duration (min), optional calories burned, workout date, and notes. Includes automatic Personal Record (**PR**) detection, CSV export, weekly duration & volume progress charts, search, edit, and delete.
 - **Activity History** — Centralized chronological feed across all 5 modules with type filters, live counts, date range filters, and search.
-- **UI/UX** — Light & dark mode, responsive sidebar + mobile drawer, toast notifications, loading/empty/error states, and accessible modals.
+- **Account Settings** — Update profile name, change password securely, and permanently delete account with cascading cleanup of all database records and stored files.
+- **UI/UX** — Light & dark mode, route-based code splitting (`React.lazy`), responsive sidebar + mobile drawer, toast notifications, loading/empty/error states, and accessible modals.
 
 ---
 
@@ -126,6 +127,32 @@ npm run dev
 ```
 
 Open `http://localhost:5173` in your browser, register a new account, and start using PMS.
+
+---
+
+## Automated Tests, Seed Data & Docker
+
+### Run Backend Tests
+```bash
+cd backend
+npm test
+```
+
+### Seed Demo Account (Optional)
+Populate realistic sample notes, work sessions, workouts, and activities:
+```bash
+cd backend
+npm run seed
+```
+Credentials created: `demo@pms.local` / `Password123!`
+
+### Run with Docker Compose
+```bash
+docker compose up --build
+```
+- Frontend: `http://localhost:3000`
+- Backend API: `http://localhost:5000/api`
+- OpenAPI Specification: `backend/docs/openapi.yaml`
 
 ---
 
