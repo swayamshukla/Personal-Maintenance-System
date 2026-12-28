@@ -6,6 +6,7 @@ import {
   Download,
   FolderPlus,
   Image as ImageIcon,
+  Pencil,
   Search,
   Trash2,
   Upload,
@@ -30,12 +31,16 @@ const PicturesPage = () => {
 
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [uploadForm, setUploadForm] = useState({
     title: '',
     description: '',
     album: 'General',
     files: [],
   });
+
+  const [editPic, setEditPic] = useState(null);
+  const [editSaving, setEditSaving] = useState(false);
 
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -136,6 +141,26 @@ const PicturesPage = () => {
       URL.revokeObjectURL(url);
     } catch (err) {
       toast.error(getApiError(err, 'Download failed.'));
+    }
+  };
+
+  const handleEditSave = async (e) => {
+    e.preventDefault();
+    if (!editPic) return;
+    setEditSaving(true);
+    try {
+      await api.put(`/pictures/${editPic._id}`, {
+        title: editPic.title.trim(),
+        description: editPic.description.trim(),
+        album: editPic.album.trim() || 'General',
+      });
+      toast.success('Picture updated!');
+      setEditPic(null);
+      fetchPictures();
+    } catch (err) {
+      toast.error(getApiError(err, 'Failed to update picture.'));
+    } finally {
+      setEditSaving(false);
     }
   };
 
@@ -251,14 +276,24 @@ const PicturesPage = () => {
                   </p>
                   <p className="mt-0.5 text-xs text-slate-400">{formatDate(pic.uploadDate)}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setDeleteTarget(pic)}
-                  className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
-                  title="Delete picture"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex shrink-0 items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setEditPic({ ...pic })}
+                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                    title="Edit picture"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(pic)}
+                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                    title="Delete picture"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -277,22 +312,44 @@ const PicturesPage = () => {
             <label className="label" htmlFor="pic-files">
               Images
             </label>
-            <input
-              id="pic-files"
-              type="file"
-              required
-              multiple
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              className="input file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-600 hover:file:bg-indigo-100 dark:file:bg-indigo-500/15 dark:file:text-indigo-300"
-              onChange={(e) =>
-                setUploadForm((f) => ({ ...f, files: Array.from(e.target.files || []) }))
-              }
-            />
-            {uploadForm.files.length > 0 && (
-              <p className="mt-1.5 text-xs text-indigo-600 dark:text-indigo-400">
-                {uploadForm.files.length} image{uploadForm.files.length > 1 ? 's' : ''} selected
+            <label
+              htmlFor="pic-files"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragActive(true);
+              }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragActive(false);
+                const dropped = Array.from(e.dataTransfer.files || []).slice(0, 10);
+                if (dropped.length) {
+                  setUploadForm((f) => ({ ...f, files: dropped }));
+                }
+              }}
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
+                dragActive
+                  ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-500/10'
+                  : 'border-slate-200 bg-slate-50/60 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/40'
+              }`}
+            >
+              <Upload className="h-6 w-6 text-indigo-500" />
+              <p className="mt-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                {uploadForm.files.length > 0
+                  ? `${uploadForm.files.length} image${uploadForm.files.length > 1 ? 's' : ''} selected`
+                  : 'Drag & drop photos here, or click to select (up to 10)'}
               </p>
-            )}
+              <input
+                id="pic-files"
+                type="file"
+                multiple
+                className="sr-only"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(e) =>
+                  setUploadForm((f) => ({ ...f, files: Array.from(e.target.files || []) }))
+                }
+              />
+            </label>
           </div>
 
           <div>
@@ -356,6 +413,52 @@ const PicturesPage = () => {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Edit Picture Modal */}
+      <Modal open={Boolean(editPic)} onClose={() => setEditPic(null)} title="Edit Picture">
+        {editPic && (
+          <form onSubmit={handleEditSave} className="space-y-4">
+            <div>
+              <label className="label">Title</label>
+              <input
+                type="text"
+                required
+                className="input"
+                value={editPic.title}
+                onChange={(e) => setEditPic((p) => ({ ...p, title: e.target.value }))}
+              />
+            </div>
+            <div>
+              <label className="label">Album</label>
+              <input
+                type="text"
+                required
+                list="pms-album-suggestions"
+                className="input"
+                value={editPic.album}
+                onChange={(e) => setEditPic((p) => ({ ...p, album: e.target.value }))}
+              />
+            </div>
+            <div>
+              <label className="label">Caption / Description</label>
+              <textarea
+                rows={2}
+                className="input resize-none"
+                value={editPic.description || ''}
+                onChange={(e) => setEditPic((p) => ({ ...p, description: e.target.value }))}
+              />
+            </div>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button type="button" onClick={() => setEditPic(null)} className="btn-secondary">
+                Cancel
+              </button>
+              <button type="submit" disabled={editSaving} className="btn-primary">
+                {editSaving ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        )}
       </Modal>
 
       {/* Full-Screen Lightbox */}
