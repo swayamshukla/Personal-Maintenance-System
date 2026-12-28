@@ -7,6 +7,7 @@ const {
   resumeSession,
   updateSessionDetails,
   stopSession,
+  addManualSession,
   getWorkHistoryAndStats,
   deleteSession,
 } = require('../controllers/workController');
@@ -26,11 +27,19 @@ const detailsSchema = z.object({
   category: z.enum(WORK_CATEGORIES).optional(),
 });
 
+const manualSchema = z.object({
+  description: z.string().trim().min(1, 'Description is required').max(300),
+  category: z.enum(WORK_CATEGORIES).optional(),
+  durationMinutes: z.coerce.number().min(1, 'Duration must be at least 1 minute').max(1440),
+  sessionDate: z.string().optional(),
+});
+
 router.use(protect);
 
 router.get('/active', getActiveSession);
 router.get('/history', getWorkHistoryAndStats);
 router.post('/start', validateBody(startSchema), startSession);
+router.post('/manual', validateBody(manualSchema), addManualSession);
 router.patch('/:id/pause', pauseSession);
 router.patch('/:id/resume', resumeSession);
 router.patch('/:id', validateBody(detailsSchema), updateSessionDetails);

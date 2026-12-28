@@ -275,6 +275,47 @@ const getWorkHistoryAndStats = asyncHandler(async (req, res) => {
   });
 });
 
+const addManualSession = asyncHandler(async (req, res) => {
+  const { description = 'Manual Work Session', category = 'Study', durationMinutes, sessionDate } =
+    req.body;
+
+  const durationSeconds = Math.round(Number(durationMinutes) * 60);
+  const start = sessionDate ? new Date(sessionDate) : new Date();
+  if (Number.isNaN(start.getTime())) {
+    throw new AppError('Invalid session date.', 400);
+  }
+  const end = new Date(start.getTime() + durationSeconds * 1000);
+
+  const session = await WorkSession.create({
+    user: req.user._id,
+    description: description.trim() || 'Manual Work Session',
+    category: WORK_CATEGORIES.includes(category) ? category : 'Other',
+    status: 'completed',
+    startTime: start,
+    lastResumedAt: null,
+    accumulatedSeconds: durationSeconds,
+    durationSeconds,
+    endTime: end,
+  });
+
+  await logActivity({
+    userId: req.user._id,
+    type: 'work',
+    action: 'logged',
+    title: session.description,
+    description: `Logged ${formatDurationLabel(durationSeconds)} of ${session.category}`,
+    referenceId: session._id,
+    meta: { category: session.category, durationSeconds, manual: true },
+    occurredAt: start,
+  });
+
+  res.status(201).json({
+    success: true,
+    message: `Manual session logged (${formatDurationLabel(durationSeconds)}).`,
+    session,
+  });
+});
+
 const deleteSession = asyncHandler(async (req, res) => {
   const session = await WorkSession.findOneAndDelete({
     _id: req.params.id,
@@ -295,6 +336,7 @@ module.exports = {
   resumeSession,
   updateSessionDetails,
   stopSession,
+  addManualSession,
   getWorkHistoryAndStats,
   deleteSession,
 };
