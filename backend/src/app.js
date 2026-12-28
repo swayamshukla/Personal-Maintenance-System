@@ -15,6 +15,9 @@ const noteRoutes = require('./routes/noteRoutes');
 const workRoutes = require('./routes/workRoutes');
 const workoutRoutes = require('./routes/workoutRoutes');
 const activityRoutes = require('./routes/activityRoutes');
+const habitRoutes = require('./routes/habitRoutes');
+const expenseRoutes = require('./routes/expenseRoutes');
+const searchRoutes = require('./routes/searchRoutes');
 
 const app = express();
 
@@ -78,6 +81,9 @@ app.use('/api/notes', noteRoutes);
 app.use('/api/work', workRoutes);
 app.use('/api/workouts', workoutRoutes);
 app.use('/api/activities', activityRoutes);
+app.use('/api/habits', habitRoutes);
+app.use('/api/expenses', expenseRoutes);
+app.use('/api/search', searchRoutes);
 
 // 404 & Central Error Handler
 app.use(notFound);

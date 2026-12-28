@@ -39,7 +39,7 @@ const listActivities = asyncHandler(async (req, res) => {
     ]),
   ]);
 
-  const typeCounts = { document: 0, picture: 0, note: 0, work: 0, gym: 0 };
+  const typeCounts = { document: 0, picture: 0, note: 0, work: 0, gym: 0, habit: 0, expense: 0 };
   for (const row of countsAgg) {
     if (row._id in typeCounts) typeCounts[row._id] = row.count;
   }

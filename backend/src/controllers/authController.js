@@ -6,6 +6,8 @@ const { Note } = require('../models/Note');
 const { WorkSession } = require('../models/WorkSession');
 const { Workout } = require('../models/Workout');
 const { Activity } = require('../models/Activity');
+const { Habit } = require('../models/Habit');
+const { Expense } = require('../models/Expense');
 const { deleteFile } = require('../config/storage');
 const env = require('../config/env');
 const { AppError, asyncHandler } = require('../middleware/errorHandler');
@@ -132,6 +134,8 @@ const deleteAccount = asyncHandler(async (req, res) => {
     WorkSession.deleteMany({ user: userId }),
     Workout.deleteMany({ user: userId }),
     Activity.deleteMany({ user: userId }),
+    Habit.deleteMany({ user: userId }),
+    Expense.deleteMany({ user: userId }),
     User.findByIdAndDelete(userId),
   ]);
 
