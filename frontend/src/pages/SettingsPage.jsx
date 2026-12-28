@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { KeyRound, ShieldAlert, Trash2, User } from 'lucide-react';
+import { Download, KeyRound, ShieldAlert, Trash2, User } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api, { getApiError } from '../api/client';
+import api, { fetchProtectedBlob, getApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { formatDate } from '../utils/format';
 import Modal from '../components/Modal';
@@ -24,6 +24,27 @@ const SettingsPage = () => {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportBackup = async () => {
+    setExporting(true);
+    try {
+      const blob = await fetchProtectedBlob('/export/json');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pms-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success('Full JSON backup downloaded!');
+    } catch (err) {
+      toast.error(getApiError(err, 'Failed to export backup.'));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
@@ -226,6 +247,35 @@ const SettingsPage = () => {
             </button>
           </div>
         </form>
+      </section>
+
+      {/* Data Export */}
+      <section className="card p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+              <Download className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                Export Personal Data
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Download a portable JSON backup containing all your notes, tasks, habits, workouts,
+                work sessions, expenses, and file metadata.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleExportBackup}
+            disabled={exporting}
+            className="btn-secondary shrink-0"
+          >
+            <Download className="h-4 w-4" />
+            {exporting ? 'Exporting...' : 'Download JSON'}
+          </button>
+        </div>
       </section>
 
       {/* Danger Zone */}
