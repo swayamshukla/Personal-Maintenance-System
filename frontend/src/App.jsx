@@ -16,6 +16,8 @@ const PicturesPage = lazy(() => import('./pages/PicturesPage'));
 const NotesPage = lazy(() => import('./pages/NotesPage'));
 const WorkTrackerPage = lazy(() => import('./pages/WorkTrackerPage'));
 const GymTrackerPage = lazy(() => import('./pages/GymTrackerPage'));
+const HabitsPage = lazy(() => import('./pages/HabitsPage'));
+const ExpensesPage = lazy(() => import('./pages/ExpensesPage'));
 const ActivityHistoryPage = lazy(() => import('./pages/ActivityHistoryPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 
@@ -50,6 +52,8 @@ const App = () => (
                 <Route path="/notes" element={<NotesPage />} />
                 <Route path="/work-tracker" element={<WorkTrackerPage />} />
                 <Route path="/gym-tracker" element={<GymTrackerPage />} />
+                <Route path="/habits" element={<HabitsPage />} />
+                <Route path="/expenses" element={<ExpensesPage />} />
                 <Route path="/history" element={<ActivityHistoryPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>

@@ -1,26 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Clock,
   Dumbbell,
   FileText,
+  Flame,
   History,
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
+  Search,
   Settings,
   Sparkles,
   StickyNote,
   Sun,
+  Wallet,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useTimer } from '../context/TimerContext';
 import { formatClock } from '../utils/format';
+import CommandPalette from './CommandPalette';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -29,6 +33,8 @@ const NAV_ITEMS = [
   { to: '/notes', label: 'Notes', icon: StickyNote },
   { to: '/work-tracker', label: 'Work Tracker', icon: Clock },
   { to: '/gym-tracker', label: 'Gym Tracker', icon: Dumbbell },
+  { to: '/habits', label: 'Daily Habits', icon: Flame },
+  { to: '/expenses', label: 'Expenses', icon: Wallet },
   { to: '/history', label: 'Activity History', icon: History },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
@@ -38,7 +44,19 @@ const Layout = () => {
   const { isDark, toggleTheme } = useTheme();
   const { activeSession, elapsedSeconds } = useTimer();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -188,6 +206,19 @@ const Layout = () => {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:border-indigo-300 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              aria-label="Global search"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Search...</span>
+              <kbd className="hidden rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-400 shadow-sm dark:bg-slate-900 sm:inline">
+                Ctrl K
+              </kbd>
+            </button>
+
             {activeSession && (
               <button
                 type="button"
@@ -223,6 +254,8 @@ const Layout = () => {
           </div>
         </main>
       </div>
+
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );
 };

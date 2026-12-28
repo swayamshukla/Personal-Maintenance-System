@@ -4,11 +4,13 @@ import {
   Clock,
   Dumbbell,
   FileText,
+  Flame,
   History,
   Image as ImageIcon,
   RotateCcw,
   Search,
   StickyNote,
+  Wallet,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { getApiError } from '../api/client';
@@ -23,6 +25,8 @@ const TYPE_OPTIONS = [
   { key: 'note', label: 'Notes' },
   { key: 'work', label: 'Work Sessions' },
   { key: 'gym', label: 'Gym Workouts' },
+  { key: 'habit', label: 'Habits' },
+  { key: 'expense', label: 'Expenses' },
 ];
 
 const TYPE_STYLE = {
@@ -55,6 +59,18 @@ const TYPE_STYLE = {
     icon: Dumbbell,
     badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
     dot: 'bg-emerald-500',
+  },
+  habit: {
+    label: 'Habit',
+    icon: Flame,
+    badge: 'bg-orange-50 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300',
+    dot: 'bg-orange-500',
+  },
+  expense: {
+    label: 'Budget',
+    icon: Wallet,
+    badge: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300',
+    dot: 'bg-cyan-500',
   },
 };
 
