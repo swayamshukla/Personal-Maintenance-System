@@ -35,6 +35,7 @@ const DocumentsPage = () => {
 
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [uploadForm, setUploadForm] = useState({
     title: '',
     description: '',
@@ -348,21 +349,52 @@ const DocumentsPage = () => {
             <label className="label" htmlFor="doc-file">
               File
             </label>
-            <input
-              id="doc-file"
-              type="file"
-              required
-              accept=".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-              className="input file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-600 hover:file:bg-indigo-100 dark:file:bg-indigo-500/15 dark:file:text-indigo-300"
-              onChange={(e) => {
-                const f = e.target.files?.[0] || null;
-                setUploadForm((prev) => ({
-                  ...prev,
-                  file: f,
-                  title: prev.title || (f ? f.name.replace(/\.[^.]+$/, '') : ''),
-                }));
+            <label
+              htmlFor="doc-file"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragActive(true);
               }}
-            />
+              onDragLeave={() => setDragActive(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragActive(false);
+                const f = e.dataTransfer.files?.[0];
+                if (f) {
+                  setUploadForm((prev) => ({
+                    ...prev,
+                    file: f,
+                    title: prev.title || f.name.replace(/\.[^.]+$/, ''),
+                  }));
+                }
+              }}
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
+                dragActive
+                  ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-500/10'
+                  : 'border-slate-200 bg-slate-50/60 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/40'
+              }`}
+            >
+              <Upload className="h-6 w-6 text-indigo-500" />
+              <p className="mt-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                {uploadForm.file
+                  ? `${uploadForm.file.name} (${formatBytes(uploadForm.file.size)})`
+                  : 'Drag & drop a PDF, DOCX, or PPTX here, or click to browse'}
+              </p>
+              <input
+                id="doc-file"
+                type="file"
+                className="sr-only"
+                accept=".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] || null;
+                  setUploadForm((prev) => ({
+                    ...prev,
+                    file: f,
+                    title: prev.title || (f ? f.name.replace(/\.[^.]+$/, '') : ''),
+                  }));
+                }}
+              />
+            </label>
           </div>
 
           <div>
