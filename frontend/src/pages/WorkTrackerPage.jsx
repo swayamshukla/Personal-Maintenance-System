@@ -2,9 +2,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   BarChart3,
   Clock,
+  Download,
   Pause,
   Play,
+  Plus,
   Square,
+  Target,
   Trash2,
   TrendingUp,
 } from 'lucide-react';
@@ -24,9 +27,11 @@ import toast from 'react-hot-toast';
 import api, { getApiError } from '../api/client';
 import { useTimer } from '../context/TimerContext';
 import { useTheme } from '../context/ThemeContext';
-import { formatClock, formatDateTime, formatDuration } from '../utils/format';
+import { formatClock, formatDateTime, formatDuration, toDateInputValue } from '../utils/format';
+import { downloadCsv } from '../utils/exportCsv';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
+import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 const WORK_CATEGORIES = ['Study', 'Coding', 'Project', 'Personal', 'Other'];
@@ -53,6 +58,20 @@ const WorkTrackerPage = () => {
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [dailyGoalHours, setDailyGoalHours] = useState(() => {
+    const saved = Number(localStorage.getItem('pms_daily_work_goal_hours'));
+    return saved > 0 ? saved : 4;
+  });
+
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualSaving, setManualSaving] = useState(false);
+  const [manualForm, setManualForm] = useState({
+    description: '',
+    category: 'Study',
+    durationMinutes: 45,
+    sessionDate: toDateInputValue(),
+  });
 
   // Sync local form fields when activeSession loads/changes
   useEffect(() => {
@@ -113,6 +132,58 @@ const WorkTrackerPage = () => {
     }
   };
 
+  const handleGoalChange = (val) => {
+    const num = Math.max(0.5, Math.min(24, Number(val) || 4));
+    setDailyGoalHours(num);
+    localStorage.setItem('pms_daily_work_goal_hours', String(num));
+  };
+
+  const handleManualSubmit = async (e) => {
+    e.preventDefault();
+    setManualSaving(true);
+    try {
+      await api.post('/work/manual', {
+        description: manualForm.description.trim(),
+        category: manualForm.category,
+        durationMinutes: Number(manualForm.durationMinutes),
+        sessionDate: manualForm.sessionDate,
+      });
+      toast.success('Manual session logged!');
+      setManualOpen(false);
+      setManualForm({
+        description: '',
+        category: 'Study',
+        durationMinutes: 45,
+        sessionDate: toDateInputValue(),
+      });
+      fetchHistory();
+    } catch (err) {
+      toast.error(getApiError(err, 'Failed to log manual session.'));
+    } finally {
+      setManualSaving(false);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const sessions = historyData?.sessions || [];
+    if (!sessions.length) {
+      toast.error('No work sessions to export.');
+      return;
+    }
+    downloadCsv(
+      `pms-work-history-${toDateInputValue()}.csv`,
+      ['Description', 'Category', 'Started', 'Ended', 'Duration (min)'],
+      sessions.map((s) => [
+        s.description,
+        s.category,
+        s.startTime ? new Date(s.startTime).toISOString() : '',
+        s.endTime ? new Date(s.endTime).toISOString() : '',
+        ((s.durationSeconds || 0) / 60).toFixed(1),
+      ])
+    );
+    toast.success('Work history exported to CSV.');
+  };
+
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -136,15 +207,70 @@ const WorkTrackerPage = () => {
     averageSeconds: 0,
   };
 
+  const goalPct = Math.min(100, Math.round((stats.todaySeconds / (dailyGoalHours * 3600)) * 100));
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Work Time Tracker
-        </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Track focused work sessions accurately — your timer keeps running even if you refresh.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Work Time Tracker
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Track focused work sessions accurately — your timer keeps running even if you refresh.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={handleExportCsv} className="btn-secondary">
+            <Download className="h-4 w-4" />
+            Export CSV
+          </button>
+          <button type="button" onClick={() => setManualOpen(true)} className="btn-primary">
+            <Plus className="h-4 w-4" />
+            Log Manual
+          </button>
+        </div>
+      </div>
+
+      {/* Daily Focus Goal */}
+      <div className="card p-5">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+              <Target className="h-4.5 w-4.5" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                Daily Focus Goal — {goalPct}% complete
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {formatDuration(stats.todaySeconds)} logged today out of {dailyGoalHours}h target
+              </p>
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            Target (hrs):
+            <input
+              type="number"
+              min={0.5}
+              max={24}
+              step={0.5}
+              value={dailyGoalHours}
+              onChange={(e) => handleGoalChange(e.target.value)}
+              className="input w-20 py-1.5 text-xs"
+            />
+          </label>
+        </div>
+        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div
+            className={`h-full rounded-full transition-all duration-500 ${
+              goalPct >= 100
+                ? 'bg-emerald-500'
+                : 'bg-gradient-to-r from-indigo-600 to-blue-500'
+            }`}
+            style={{ width: `${goalPct}%` }}
+          />
+        </div>
       </div>
 
       {/* Live Timer Card */}
@@ -498,6 +624,75 @@ const WorkTrackerPage = () => {
           </div>
         )}
       </div>
+
+      <Modal
+        open={manualOpen}
+        onClose={() => setManualOpen(false)}
+        title="Log Manual Work Session"
+        subtitle="Add a completed session you worked on offline."
+      >
+        <form onSubmit={handleManualSubmit} className="space-y-4">
+          <div>
+            <label className="label">Description</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g., Reading system design book"
+              className="input"
+              value={manualForm.description}
+              onChange={(e) => setManualForm((f) => ({ ...f, description: e.target.value }))}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="label">Category</label>
+              <select
+                className="input"
+                value={manualForm.category}
+                onChange={(e) => setManualForm((f) => ({ ...f, category: e.target.value }))}
+              >
+                {WORK_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="label">Duration (min)</label>
+              <input
+                type="number"
+                required
+                min={1}
+                max={1440}
+                className="input"
+                value={manualForm.durationMinutes}
+                onChange={(e) =>
+                  setManualForm((f) => ({ ...f, durationMinutes: e.target.value }))
+                }
+              />
+            </div>
+            <div>
+              <label className="label">Date</label>
+              <input
+                type="date"
+                required
+                className="input"
+                value={manualForm.sessionDate}
+                onChange={(e) => setManualForm((f) => ({ ...f, sessionDate: e.target.value }))}
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button type="button" onClick={() => setManualOpen(false)} className="btn-secondary">
+              Cancel
+            </button>
+            <button type="submit" disabled={manualSaving} className="btn-primary">
+              {manualSaving ? 'Saving...' : 'Save Session'}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
