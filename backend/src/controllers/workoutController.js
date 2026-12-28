@@ -43,6 +43,7 @@ const listWorkoutsAndStats = asyncHandler(async (req, res) => {
   let totalVolume = 0;
   let weeklySessions = 0;
   const categoryCount = {};
+  const bestWeightByExercise = {};
 
   for (const w of allWorkouts) {
     const vol = (w.sets || 0) * (w.reps || 0) * (w.weightKg || 0);
@@ -50,6 +51,11 @@ const listWorkoutsAndStats = asyncHandler(async (req, res) => {
     totalCalories += w.caloriesBurned || 0;
     totalVolume += vol;
     categoryCount[w.category] = (categoryCount[w.category] || 0) + 1;
+
+    const exKey = (w.exerciseName || '').trim().toLowerCase();
+    if (w.weightKg > 0 && (!bestWeightByExercise[exKey] || w.weightKg > bestWeightByExercise[exKey])) {
+      bestWeightByExercise[exKey] = w.weightKg;
+    }
 
     const d = new Date(w.workoutDate);
     if (d >= sevenDaysAgo) {
@@ -63,6 +69,14 @@ const listWorkoutsAndStats = asyncHandler(async (req, res) => {
       }
     }
   }
+
+  const annotatedWorkouts = workouts.map((w) => {
+    const obj = w.toObject();
+    const exKey = (obj.exerciseName || '').trim().toLowerCase();
+    const best = bestWeightByExercise[exKey] || 0;
+    obj.isPR = Boolean(obj.weightKg > 0 && obj.weightKg === best);
+    return obj;
+  });
 
   const weeklyChart = days.map((d) => dayMap.get(d.key));
   const categoryChart = Object.entries(categoryCount)
@@ -78,10 +92,11 @@ const listWorkoutsAndStats = asyncHandler(async (req, res) => {
       totalMinutes,
       totalCalories,
       totalVolume: Math.round(totalVolume),
+      personalRecords: Object.keys(bestWeightByExercise).length,
     },
     weeklyChart,
     categoryChart,
-    workouts,
+    workouts: annotatedWorkouts,
   });
 });
 
