@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: Personal Maintenance System (PMS) API
+  version: 1.1.0
+  description: REST API for managing personal documents, pictures, notes, work sessions, workouts, and activity history with strict per-user JWT isolation.
+servers:
+  - url: http://localhost:5000/api
+    description: Local development server
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+  /auth/register:
+    post:
+      summary: Register a new user
+      security: []
+      responses:
+        '201':
+          description: Account created with JWT token
+  /auth/login:
+    post:
+      summary: Login with email and password
+      security: []
+      responses:
+        '200':
+          description: Authenticated with JWT token
+  /auth/me:
+    get:
+      summary: Get current authenticated user
+      responses:
+        '200':
+          description: Current user profile
+  /auth/profile:
+    put:
+      summary: Update current user's name
+      responses:
+        '200':
+          description: Profile updated
+  /auth/password:
+    put:
+      summary: Change current user's password
+      responses:
+        '200':
+          description: Password updated
+  /auth/account:
+    delete:
+      summary: Delete current user account and cascade all records/files
+      responses:
+        '200':
+          description: Account deleted permanently
+  /dashboard/summary:
+    get:
+      summary: Fetch dynamic KPI counts, 7-day productivity chart, and recent activities
+      responses:
+        '200':
+          description: Dashboard summary payload
+  /documents:
+    get:
+      summary: List/search user documents
+      responses:
+        '200':
+          description: Documents list
+    post:
+      summary: Upload PDF, DOCX, or PPTX document
+      responses:
+        '201':
+          description: Document uploaded
+  /documents/{id}:
+    put:
+      summary: Update document metadata
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete document and stored file
+      responses:
+        '200':
+          description: Deleted
+  /documents/{id}/file:
+    get:
+      summary: Stream or download protected document file
+      responses:
+        '200':
+          description: Binary file stream
+  /pictures:
+    get:
+      summary: List/search pictures and albums
+      responses:
+        '200':
+          description: Pictures list
+    post:
+      summary: Upload up to 10 pictures
+      responses:
+        '201':
+          description: Pictures uploaded
+  /pictures/{id}:
+    put:
+      summary: Update picture metadata
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete picture and stored file
+      responses:
+        '200':
+          description: Deleted
+  /pictures/{id}/file:
+    get:
+      summary: Serve protected image file
+      responses:
+        '200':
+          description: Binary image stream
+  /notes:
+    get:
+      summary: List, search, and filter notes
+      responses:
+        '200':
+          description: Notes list
+    post:
+      summary: Create note
+      responses:
+        '201':
+          description: Created
+  /notes/{id}:
+    put:
+      summary: Update note
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete note
+      responses:
+        '200':
+          description: Deleted
+  /notes/{id}/pin:
+    patch:
+      summary: Toggle note pin status
+      responses:
+        '200':
+          description: Updated
+  /work/active:
+    get:
+      summary: Get active running/paused timer session
+      responses:
+        '200':
+          description: Active session or null
+  /work/history:
+    get:
+      summary: Get work stats, daily/category charts, and completed history
+      responses:
+        '200':
+          description: Work history payload
+  /work/start:
+    post:
+      summary: Start new live work timer session
+      responses:
+        '201':
+          description: Timer started
+  /work/manual:
+    post:
+      summary: Log a completed work session manually
+      responses:
+        '201':
+          description: Manual session logged
+  /work/{id}/pause:
+    patch:
+      summary: Pause running timer session
+      responses:
+        '200':
+          description: Timer paused
+  /work/{id}/resume:
+    patch:
+      summary: Resume paused timer session
+      responses:
+        '200':
+          description: Timer resumed
+  /work/{id}/stop:
+    post:
+      summary: Stop and finalize work session
+      responses:
+        '200':
+          description: Session completed
+  /work/{id}:
+    patch:
+      summary: Update active work session description/category
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete work session
+      responses:
+        '200':
+          description: Deleted
+  /workouts:
+    get:
+      summary: List workouts with PR flags and weekly progress stats
+      responses:
+        '200':
+          description: Workouts list
+    post:
+      summary: Log new workout
+      responses:
+        '201':
+          description: Created
+  /workouts/{id}:
+    put:
+      summary: Update workout
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete workout
+      responses:
+        '200':
+          description: Deleted
+  /activities:
+    get:
+      summary: List centralized activity feed with type/date/search filters
+      responses:
+        '200':
+          description: Activity feed
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
