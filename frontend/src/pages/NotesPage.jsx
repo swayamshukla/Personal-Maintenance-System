@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+  Copy,
   Pencil,
   Pin,
   PinOff,
@@ -37,6 +38,7 @@ const NotesPage = () => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [activeTag, setActiveTag] = useState('');
+  const [sortBy, setSortBy] = useState('updated');
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -150,8 +152,28 @@ const NotesPage = () => {
     }
   };
 
-  const pinnedNotes = notes.filter((n) => n.isPinned);
-  const regularNotes = notes.filter((n) => !n.isPinned);
+  const handleCopyNote = async (note) => {
+    try {
+      await navigator.clipboard.writeText(`${note.title}\n\n${note.content}`);
+      toast.success('Note copied to clipboard.');
+    } catch {
+      toast.error('Could not copy note.');
+    }
+  };
+
+  const sortNotes = (list) => {
+    const copy = [...list];
+    if (sortBy === 'created') {
+      return copy.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+    if (sortBy === 'title') {
+      return copy.sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return copy.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+  };
+
+  const pinnedNotes = sortNotes(notes.filter((n) => n.isPinned));
+  const regularNotes = sortNotes(notes.filter((n) => !n.isPinned));
 
   const renderNoteCard = (note) => (
     <article
@@ -177,6 +199,14 @@ const NotesPage = () => {
               title={note.isPinned ? 'Unpin note' : 'Pin note'}
             >
               {note.isPinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopyNote(note)}
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              title="Copy note"
+            >
+              <Copy className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
@@ -243,15 +273,27 @@ const NotesPage = () => {
       {/* Filters */}
       <div className="card space-y-3 p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="relative flex-1 md:max-w-sm">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search notes, content, or tags..."
-              className="input pl-10"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+          <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative flex-1 md:max-w-sm">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search notes, content, or tags..."
+                className="input pl-10"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <select
+              aria-label="Sort notes"
+              className="input sm:w-44"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value="updated">Recently Updated</option>
+              <option value="created">Newest Created</option>
+              <option value="title">Title (A–Z)</option>
+            </select>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {CATEGORIES.map((cat) => (
