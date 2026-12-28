@@ -1,5 +1,12 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { Document } = require('../models/Document');
+const Picture = require('../models/Picture');
+const { Note } = require('../models/Note');
+const { WorkSession } = require('../models/WorkSession');
+const { Workout } = require('../models/Workout');
+const { Activity } = require('../models/Activity');
+const { deleteFile } = require('../config/storage');
 const env = require('../config/env');
 const { AppError, asyncHandler } = require('../middleware/errorHandler');
 
@@ -70,4 +77,68 @@ const updateProfile = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { register, login, getMe, updateProfile };
+const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  const user = await User.findById(req.user._id).select('+password');
+  if (!user) {
+    throw new AppError('User account not found.', 404);
+  }
+
+  const isMatch = await user.comparePassword(currentPassword);
+  if (!isMatch) {
+    throw new AppError('Current password is incorrect.', 401);
+  }
+
+  if (currentPassword === newPassword) {
+    throw new AppError('New password must be different from your current password.', 400);
+  }
+
+  user.password = newPassword;
+  await user.save();
+
+  res.json({
+    success: true,
+    message: 'Password updated successfully.',
+  });
+});
+
+const deleteAccount = asyncHandler(async (req, res) => {
+  const { password } = req.body;
+  const userId = req.user._id;
+
+  const user = await User.findById(userId).select('+password');
+  if (!user) {
+    throw new AppError('User account not found.', 404);
+  }
+
+  const isMatch = await user.comparePassword(password);
+  if (!isMatch) {
+    throw new AppError('Password is incorrect. Account was not deleted.', 401);
+  }
+
+  // Delete all stored documents and pictures first
+  const [docs, pics] = await Promise.all([
+    Document.find({ user: userId }).select('storageProvider storageKey resourceType'),
+    Picture.find({ user: userId }).select('storageProvider storageKey resourceType'),
+  ]);
+
+  await Promise.allSettled([...docs.map((d) => deleteFile(d)), ...pics.map((p) => deleteFile(p))]);
+
+  await Promise.all([
+    Document.deleteMany({ user: userId }),
+    Picture.deleteMany({ user: userId }),
+    Note.deleteMany({ user: userId }),
+    WorkSession.deleteMany({ user: userId }),
+    Workout.deleteMany({ user: userId }),
+    Activity.deleteMany({ user: userId }),
+    User.findByIdAndDelete(userId),
+  ]);
+
+  res.json({
+    success: true,
+    message: 'Account and all personal data deleted permanently.',
+  });
+});
+
+module.exports = { register, login, getMe, updateProfile, changePassword, deleteAccount };
