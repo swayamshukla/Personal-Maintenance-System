@@ -225,6 +225,67 @@ paths:
       responses:
         '200':
           description: Activity feed
+  /habits:
+    get:
+      summary: List habits with 7-day grid, current/best streaks, and weekly completion stats
+      responses:
+        '200':
+          description: Habits list
+    post:
+      summary: Create a new habit
+      responses:
+        '201':
+          description: Habit created
+  /habits/{id}:
+    put:
+      summary: Update habit metadata
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete habit
+      responses:
+        '200':
+          description: Deleted
+  /habits/{id}/toggle:
+    post:
+      summary: Toggle completion check-in for a specific YYYY-MM-DD date
+      responses:
+        '200':
+          description: Updated streak and habit
+  /expenses:
+    get:
+      summary: List income/expense entries with balance, category split, and 6-month cashflow
+      responses:
+        '200':
+          description: Expenses summary
+    post:
+      summary: Add an expense or income entry
+      responses:
+        '201':
+          description: Entry created
+  /expenses/{id}:
+    put:
+      summary: Update budget entry
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete budget entry
+      responses:
+        '200':
+          description: Deleted
+  /search:
+    get:
+      summary: Global user-isolated search across documents, pictures, notes, workouts, habits, and expenses
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Matching results across modules
 components:
   securitySchemes:
     bearerAuth:

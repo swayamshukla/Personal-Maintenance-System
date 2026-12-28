@@ -16,6 +16,9 @@ Manage your documents, photos, notes, focused work sessions, and gym workouts fr
 - **Work Time Tracker** — Refresh-safe live timer backed by MongoDB (`running` / `paused` / `completed` states + server timestamp sync), header mini-timer indicator visible across all pages, daily focus goal progress bar, manual offline session logging, CSV export, work categories (`Study`, `Coding`, `Project`, `Personal`, `Other`), daily/weekly/total stats, Recharts bar & pie charts, and full session history.
 - **Gym Activity Tracker** — Log workouts with exercise name, category, sets, reps, weight (kg), duration (min), optional calories burned, workout date, and notes. Includes automatic Personal Record (**PR**) detection, CSV export, weekly duration & volume progress charts, search, edit, and delete.
 - **Activity History** — Centralized chronological feed across all 5 modules with type filters, live counts, date range filters, and search.
+- **Daily Habits & Streaks** — Track daily habits with a 7-day interactive check-in matrix, color tags, weekly completion targets, automatic current & best streak calculation, and category filtering.
+- **Expense & Budget Tracker** — Track personal income and expenses, live net balance KPIs, 6-month cashflow bar chart, category spending breakdown pie chart, filters, and CSV export.
+- **Global Search (`Ctrl+K` / `Cmd+K`)** — Instant command palette searching across documents, pictures, notes, workouts, habits, and budget entries with strict user isolation.
 - **Account Settings** — Update profile name, change password securely, and permanently delete account with cascading cleanup of all database records and stored files.
 - **UI/UX** — Light & dark mode, route-based code splitting (`React.lazy`), responsive sidebar + mobile drawer, toast notifications, loading/empty/error states, and accessible modals.
 
