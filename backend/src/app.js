@@ -18,6 +18,9 @@ const activityRoutes = require('./routes/activityRoutes');
 const habitRoutes = require('./routes/habitRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
 const searchRoutes = require('./routes/searchRoutes');
+const taskRoutes = require('./routes/taskRoutes');
+const exportRoutes = require('./routes/exportRoutes');
+const { mongoSanitize } = require('./middleware/security');
 
 const app = express();
 
@@ -51,6 +54,7 @@ if (env.nodeEnv !== 'test') {
 // Body parsers
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+app.use(mongoSanitize);
 
 // Rate limiting on auth endpoints
 const authLimiter = rateLimit({
@@ -84,6 +88,8 @@ app.use('/api/activities', activityRoutes);
 app.use('/api/habits', habitRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/tasks', taskRoutes);
+app.use('/api/export', exportRoutes);
 
 // 404 & Central Error Handler
 app.use(notFound);

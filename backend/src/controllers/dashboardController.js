@@ -4,6 +4,9 @@ const { Note } = require('../models/Note');
 const { WorkSession } = require('../models/WorkSession');
 const { Workout } = require('../models/Workout');
 const { Activity } = require('../models/Activity');
+const { Habit } = require('../models/Habit');
+const { Expense } = require('../models/Expense');
+const { Task } = require('../models/Task');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { getLast7DayKeys, formatLocalDateKey } = require('../utils/helpers');
 
@@ -21,6 +24,9 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
     recentWorkSessions,
     recentWorkouts,
     recentActivities,
+    habitsList,
+    expenseTotals,
+    pendingTasksCount,
   ] = await Promise.all([
     Document.countDocuments({ user: userId }),
     Picture.countDocuments({ user: userId }),
@@ -40,7 +46,25 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
       workoutDate: { $gte: sevenDaysAgo },
     }).select('workoutDate durationMinutes caloriesBurned'),
     Activity.find({ user: userId }).sort({ occurredAt: -1 }).limit(10),
+    Habit.find({ user: userId, isArchived: false }).select('completedDates'),
+    Expense.aggregate([
+      { $match: { user: userId } },
+      { $group: { _id: '$type', total: { $sum: '$amount' } } },
+    ]),
+    Task.countDocuments({ user: userId, status: { $ne: 'done' } }),
   ]);
+
+  const todayKey = formatLocalDateKey(new Date());
+  const habitsDoneToday = habitsList.filter((h) => (h.completedDates || []).includes(todayKey)).length;
+  const totalHabits = habitsList.length;
+
+  let incomeTotal = 0;
+  let expenseTotal = 0;
+  for (const row of expenseTotals) {
+    if (row._id === 'income') incomeTotal = row.total || 0;
+    if (row._id === 'expense') expenseTotal = row.total || 0;
+  }
+  const netBalance = Number((incomeTotal - expenseTotal).toFixed(2));
 
   const totalWorkSeconds = workTotals[0]?.totalSeconds || 0;
   const totalWorkSessions = workTotals[0]?.count || 0;
@@ -111,6 +135,10 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
       totalWorkSeconds,
       totalWorkHours: Number((totalWorkSeconds / 3600).toFixed(2)),
       totalWorkSessions,
+      habitsDoneToday,
+      totalHabits,
+      netBalance,
+      pendingTasksCount,
     },
     weeklyChart,
     workByCategory,

@@ -4,6 +4,7 @@ const { Note } = require('../models/Note');
 const { Workout } = require('../models/Workout');
 const { Habit } = require('../models/Habit');
 const { Expense } = require('../models/Expense');
+const { Task } = require('../models/Task');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { escapeRegex } = require('../utils/helpers');
 
@@ -20,7 +21,7 @@ const globalSearch = asyncHandler(async (req, res) => {
   const rx = new RegExp(escapeRegex(q), 'i');
   const userId = req.user._id;
 
-  const [docs, pics, notes, workouts, habits, expenses] = await Promise.all([
+  const [docs, pics, notes, workouts, habits, expenses, tasks] = await Promise.all([
     Document.find({ user: userId, $or: [{ title: rx }, { description: rx }, { originalName: rx }] })
       .limit(5)
       .select('title category originalName'),
@@ -39,6 +40,9 @@ const globalSearch = asyncHandler(async (req, res) => {
     Expense.find({ user: userId, $or: [{ title: rx }, { category: rx }, { notes: rx }] })
       .limit(5)
       .select('title type amount category'),
+    Task.find({ user: userId, $or: [{ title: rx }, { description: rx }, { category: rx }] })
+      .limit(5)
+      .select('title priority status category'),
   ]);
 
   const results = [
@@ -83,6 +87,13 @@ const globalSearch = asyncHandler(async (req, res) => {
       title: e.title,
       subtitle: `${e.type === 'income' ? '+' : '-'}${e.amount.toFixed(2)} · ${e.category}`,
       route: '/expenses',
+    })),
+    ...tasks.map((t) => ({
+      id: t._id,
+      type: 'task',
+      title: t.title,
+      subtitle: `${t.priority} priority · ${t.status.replace('_', ' ')}`,
+      route: '/tasks',
     })),
   ];
 
