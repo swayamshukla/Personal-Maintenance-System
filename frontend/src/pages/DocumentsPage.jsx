@@ -32,6 +32,7 @@ const DocumentsPage = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
+  const [sortBy, setSortBy] = useState('newest');
 
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -203,6 +204,13 @@ const DocumentsPage = () => {
     }
   };
 
+  const sortedDocuments = [...documents].sort((a, b) => {
+    if (sortBy === 'oldest') return new Date(a.uploadDate) - new Date(b.uploadDate);
+    if (sortBy === 'title') return a.title.localeCompare(b.title);
+    if (sortBy === 'size') return (b.size || 0) - (a.size || 0);
+    return new Date(b.uploadDate) - new Date(a.uploadDate);
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -222,15 +230,28 @@ const DocumentsPage = () => {
 
       {/* Filters */}
       <div className="card flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
-        <div className="relative flex-1 md:max-w-sm">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search by title, filename, or description..."
-            className="input pl-10"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative flex-1 md:max-w-sm">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search by title, filename, or description..."
+              className="input pl-10"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            aria-label="Sort documents"
+            className="input sm:w-40"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="title">Title (A–Z)</option>
+            <option value="size">Largest Size</option>
+          </select>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {CATEGORIES.map((cat) => (
@@ -271,7 +292,7 @@ const DocumentsPage = () => {
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {documents.map((doc) => {
+          {sortedDocuments.map((doc) => {
             const ext = getFileExtension(doc.originalName);
             const extBadge = EXT_STYLE[ext] || 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
             return (
