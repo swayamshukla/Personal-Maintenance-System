@@ -7,6 +7,7 @@ import { TimerProvider } from './context/TimerContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import LoadingSpinner from './components/LoadingSpinner';
+import ErrorBoundary from './components/ErrorBoundary';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
@@ -18,11 +19,13 @@ const WorkTrackerPage = lazy(() => import('./pages/WorkTrackerPage'));
 const GymTrackerPage = lazy(() => import('./pages/GymTrackerPage'));
 const HabitsPage = lazy(() => import('./pages/HabitsPage'));
 const ExpensesPage = lazy(() => import('./pages/ExpensesPage'));
+const TasksPage = lazy(() => import('./pages/TasksPage'));
 const ActivityHistoryPage = lazy(() => import('./pages/ActivityHistoryPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 
 const App = () => (
-  <ThemeProvider>
+  <ErrorBoundary>
+    <ThemeProvider>
     <AuthProvider>
       <TimerProvider>
         <BrowserRouter>
@@ -54,6 +57,7 @@ const App = () => (
                 <Route path="/gym-tracker" element={<GymTrackerPage />} />
                 <Route path="/habits" element={<HabitsPage />} />
                 <Route path="/expenses" element={<ExpensesPage />} />
+                <Route path="/tasks" element={<TasksPage />} />
                 <Route path="/history" element={<ActivityHistoryPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
@@ -66,6 +70,7 @@ const App = () => (
       </TimerProvider>
     </AuthProvider>
   </ThemeProvider>
+  </ErrorBoundary>
 );
 
 export default App;
