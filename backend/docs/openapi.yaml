@@ -277,7 +277,7 @@ paths:
           description: Deleted
   /search:
     get:
-      summary: Global user-isolated search across documents, pictures, notes, workouts, habits, and expenses
+      summary: Global user-isolated search across documents, pictures, notes, workouts, habits, expenses, and tasks
       parameters:
         - in: query
           name: q
@@ -286,6 +286,40 @@ paths:
       responses:
         '200':
           description: Matching results across modules
+  /tasks:
+    get:
+      summary: List tasks with status, priority, overdue counts, and filters
+      responses:
+        '200':
+          description: Tasks list
+    post:
+      summary: Create a task
+      responses:
+        '201':
+          description: Task created
+  /tasks/{id}:
+    put:
+      summary: Update a task
+      responses:
+        '200':
+          description: Task updated
+    delete:
+      summary: Delete a task
+      responses:
+        '200':
+          description: Task deleted
+  /tasks/{id}/toggle:
+    patch:
+      summary: Toggle task between todo and done
+      responses:
+        '200':
+          description: Task toggled
+  /export/json:
+    get:
+      summary: Download full portable JSON backup of authenticated user's personal data
+      responses:
+        '200':
+          description: JSON backup file
 components:
   securitySchemes:
     bearerAuth:
