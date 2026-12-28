@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Copy,
+  Eye,
   Pencil,
   Pin,
   PinOff,
@@ -47,6 +48,7 @@ const NotesPage = () => {
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [readingNote, setReadingNote] = useState(null);
 
   const fetchNotes = useCallback(async () => {
     setLoading(true);
@@ -199,6 +201,14 @@ const NotesPage = () => {
               title={note.isPinned ? 'Unpin note' : 'Pin note'}
             >
               {note.isPinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setReadingNote(note)}
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              title="Read full note"
+            >
+              <Eye className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
@@ -478,6 +488,49 @@ const NotesPage = () => {
             </button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(readingNote)}
+        onClose={() => setReadingNote(null)}
+        title={readingNote?.title || 'Note'}
+        subtitle={
+          readingNote
+            ? `${readingNote.category} · ${readingNote.content.trim().split(/\s+/).filter(Boolean).length} words · ${readingNote.content.length} chars`
+            : ''
+        }
+        size="lg"
+      >
+        {readingNote && (
+          <div className="space-y-4">
+            <div className="whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+              {readingNote.content}
+            </div>
+            {readingNote.tags?.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {readingNote.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800">
+              <span>Updated {formatDateTime(readingNote.updatedAt)}</span>
+              <button
+                type="button"
+                onClick={() => handleCopyNote(readingNote)}
+                className="btn-secondary py-1.5 text-xs"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                Copy Text
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       <ConfirmDialog
