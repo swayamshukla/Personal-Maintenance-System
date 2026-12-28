@@ -5,10 +5,13 @@ import {
   Clock,
   Dumbbell,
   FileText,
+  Flame,
   Image as ImageIcon,
+  ListTodo,
   Plus,
   StickyNote,
   Upload,
+  Wallet,
 } from 'lucide-react';
 import {
   Area,
@@ -31,6 +34,9 @@ const ACTIVITY_META = {
   note: { icon: StickyNote, color: 'text-amber-600 bg-amber-50 dark:bg-amber-500/15 dark:text-amber-400' },
   work: { icon: Clock, color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-500/15 dark:text-indigo-400' },
   gym: { icon: Dumbbell, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-500/15 dark:text-emerald-400' },
+  habit: { icon: Flame, color: 'text-orange-600 bg-orange-50 dark:bg-orange-500/15 dark:text-orange-400' },
+  expense: { icon: Wallet, color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-500/15 dark:text-cyan-400' },
+  task: { icon: ListTodo, color: 'text-fuchsia-600 bg-fuchsia-50 dark:bg-fuchsia-500/15 dark:text-fuchsia-400' },
 };
 
 const DashboardPage = () => {
@@ -207,6 +213,56 @@ const DashboardPage = () => {
             <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{sub}</p>
           </Link>
         ))}
+      </div>
+
+      {/* Extra Module Strip */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Link to="/tasks" className="card flex items-center justify-between p-4 hover:shadow-card-hover">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-500/15 dark:text-fuchsia-400">
+              <ListTodo className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Pending Tasks</p>
+              <p className="text-lg font-bold text-slate-900 dark:text-white">
+                {stats.pendingTasksCount ?? 0}
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 text-slate-300" />
+        </Link>
+
+        <Link to="/habits" className="card flex items-center justify-between p-4 hover:shadow-card-hover">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
+              <Flame className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Habits Done Today</p>
+              <p className="text-lg font-bold text-slate-900 dark:text-white">
+                {stats.habitsDoneToday ?? 0} / {stats.totalHabits ?? 0}
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 text-slate-300" />
+        </Link>
+
+        <Link to="/expenses" className="card flex items-center justify-between p-4 hover:shadow-card-hover">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400">
+              <Wallet className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Net Balance</p>
+              <p className="text-lg font-bold text-slate-900 dark:text-white">
+                {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
+                  stats.netBalance ?? 0
+                )}
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 text-slate-300" />
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
