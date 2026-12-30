@@ -45,6 +45,7 @@ const PicturesPage = () => {
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [density, setDensity] = useState('comfortable');
 
   const fetchPictures = useCallback(async () => {
     setLoading(true);
@@ -182,6 +183,10 @@ const PicturesPage = () => {
 
   const activePic = lightboxIdx !== null ? pictures[lightboxIdx] : null;
   const allAlbumOptions = ['All', ...albums];
+  const albumCounts = pictures.reduce((acc, p) => {
+    acc[p.album] = (acc[p.album] || 0) + 1;
+    return acc;
+  }, {});
 
   return (
     <div className="space-y-6">
@@ -212,7 +217,7 @@ const PicturesPage = () => {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {allAlbumOptions.map((album) => (
             <button
               key={album}
@@ -225,8 +230,17 @@ const PicturesPage = () => {
               }`}
             >
               {album}
+              {album !== 'All' && albumCounts[album] ? ` (${albumCounts[album]})` : ''}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setDensity((d) => (d === 'compact' ? 'comfortable' : 'compact'))}
+            className="ml-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            title="Toggle grid density"
+          >
+            {density === 'compact' ? 'Compact' : 'Comfortable'}
+          </button>
         </div>
       </div>
 
@@ -249,7 +263,13 @@ const PicturesPage = () => {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div
+          className={`grid gap-4 ${
+            density === 'compact'
+              ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
+              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+          }`}
+        >
           {pictures.map((pic, index) => (
             <div
               key={pic._id}
