@@ -1,8 +1,15 @@
 # Personal Maintenance System (PMS)
 
+[![CI](https://github.com/swayamshukla/Personal-Maintenance-System/actions/workflows/ci.yml/badge.svg)](https://github.com/swayamshukla/Personal-Maintenance-System/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+![License](https://img.shields.io/badge/Status-Active-indigo)
+
 A full-stack, responsive personal productivity and lifestyle management web application built with **React (Vite)**, **Tailwind CSS**, **Node.js**, **Express.js**, and **MongoDB (Mongoose)**.
 
-Manage your documents, photos, notes, focused work sessions, and gym workouts from one secure, centralized dashboard — with complete per-user data isolation.
+Manage your documents, photos, notes, tasks, daily habits, expenses, focused work sessions, and gym workouts from one secure, centralized dashboard — with light/dark mode, **5 selectable accent color palettes**, and complete per-user data isolation.
 
 ---
 
@@ -22,7 +29,7 @@ Manage your documents, photos, notes, focused work sessions, and gym workouts fr
 - **Full JSON Data Backup** — Download a portable JSON snapshot of all personal records directly from Account Settings (`GET /api/export/json`).
 - **Global Search (`Ctrl+K` / `Cmd+K`)** — Instant command palette searching across documents, pictures, notes, workouts, habits, expenses, and tasks with strict user isolation.
 - **Account Settings** — Update profile name, change password securely, and permanently delete account with cascading cleanup of all database records and stored files.
-- **UI/UX** — Light & dark mode, route-based code splitting (`React.lazy`), responsive sidebar + mobile drawer, toast notifications, loading/empty/error states, and accessible modals.
+- **UI/UX & Polish** — Light & dark mode, 5 customizable accent themes (Indigo, Emerald, Violet, Ocean, Rose), shimmer skeleton loaders, animated SVG progress rings, 28-day habit consistency heatmap, muscle group pie chart, spending limit alert bar, daily motivation banner, drag-and-drop uploads, route-based code splitting (`React.lazy`), React Error Boundary, keyboard shortcuts guide (`?`), and accessible modals.
 
 ---
 
