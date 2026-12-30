@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, KeyRound, ShieldAlert, Trash2, User } from 'lucide-react';
+import { Check, Download, KeyRound, Palette, ShieldAlert, Trash2, User } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { fetchProtectedBlob, getApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { formatDate } from '../utils/format';
 import Modal from '../components/Modal';
 
 const SettingsPage = () => {
   const { user, updateUser, logout } = useAuth();
+  const { accent, setAccent, accentPresets, isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [name, setName] = useState(user?.name || '');
@@ -247,6 +249,55 @@ const SettingsPage = () => {
             </button>
           </div>
         </form>
+      </section>
+
+      {/* Appearance */}
+      <section className="card p-6">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
+              <Palette className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">Appearance</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Personalize your theme mode and accent palette.
+              </p>
+            </div>
+          </div>
+          <button type="button" onClick={toggleTheme} className="btn-secondary py-2 text-xs">
+            {isDark ? 'Switch to Light' : 'Switch to Dark'}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          {accentPresets.map((preset) => {
+            const active = accent === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => {
+                  setAccent(preset.id);
+                  toast.success(`Accent switched to ${preset.name}`);
+                }}
+                className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
+                  active
+                    ? 'border-slate-900 bg-slate-50 shadow-sm dark:border-white dark:bg-slate-800'
+                    : 'border-slate-200 hover:border-slate-300 dark:border-slate-700'
+                }`}
+              >
+                <span
+                  className="flex h-5 w-5 items-center justify-center rounded-full text-white"
+                  style={{ backgroundColor: preset.swatch }}
+                >
+                  {active && <Check className="h-3 w-3" />}
+                </span>
+                <span className="text-slate-700 dark:text-slate-200">{preset.name}</span>
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       {/* Data Export */}
