@@ -47,28 +47,32 @@ const LoginPage = () => {
           <span className="text-lg font-bold tracking-tight">Personal Maintenance System</span>
         </div>
 
-        <div className="relative z-10 max-w-md space-y-4">
+        <div className="relative z-10 max-w-md space-y-5">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+            <Sparkles className="h-3.5 w-3.5" />
+            All-in-One Life &amp; Productivity OS
+          </span>
           <h1 className="text-4xl font-bold leading-tight tracking-tight">
             One calm workspace for everything you manage daily.
           </h1>
           <p className="text-base text-indigo-100/90">
-            Organize documents, curate photos, capture notes, track deep work hours, and log
-            workouts — all securely isolated in your personal hub.
+            Organize documents, curate photos, capture notes, manage tasks, build habits, track
+            deep work hours, log workouts, and watch your budget — securely isolated in your hub.
           </p>
         </div>
 
         <div className="relative z-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-6 text-sm text-indigo-100">
-          <div>
-            <p className="font-semibold text-white">Files & Photos</p>
-            <p className="text-xs text-indigo-200">Private vault & albums</p>
+          <div className="rounded-xl bg-white/10 p-3 backdrop-blur-sm">
+            <p className="font-semibold text-white">8 Modules</p>
+            <p className="text-xs text-indigo-200">Files, tasks &amp; habits</p>
           </div>
-          <div>
-            <p className="font-semibold text-white">Time Tracker</p>
-            <p className="text-xs text-indigo-200">Refresh-safe live timer</p>
+          <div className="rounded-xl bg-white/10 p-3 backdrop-blur-sm">
+            <p className="font-semibold text-white">Live Sync</p>
+            <p className="text-xs text-indigo-200">Refresh-safe timer</p>
           </div>
-          <div>
-            <p className="font-semibold text-white">Fitness Log</p>
-            <p className="text-xs text-indigo-200">Real progress charts</p>
+          <div className="rounded-xl bg-white/10 p-3 backdrop-blur-sm">
+            <p className="font-semibold text-white">Private</p>
+            <p className="text-xs text-indigo-200">JWT &amp; user isolation</p>
           </div>
         </div>
       </div>
