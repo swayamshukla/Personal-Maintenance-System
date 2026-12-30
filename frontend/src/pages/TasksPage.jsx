@@ -17,6 +17,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
+import PageHeader from '../components/PageHeader';
 
 const CATEGORIES = ['Personal', 'Work', 'Study', 'Health', 'Finance', 'Errands', 'Other'];
 const PRIORITIES = ['low', 'medium', 'high'];
@@ -57,6 +58,25 @@ const TasksPage = () => {
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [quickTitle, setQuickTitle] = useState('');
+  const [quickAdding, setQuickAdding] = useState(false);
+
+  const handleQuickAdd = async (e) => {
+    e.preventDefault();
+    if (!quickTitle.trim()) return;
+    setQuickAdding(true);
+    try {
+      await api.post('/tasks', { title: quickTitle.trim(), priority: 'medium', category: 'Personal' });
+      setQuickTitle('');
+      toast.success('Task added!');
+      fetchTasks();
+    } catch (err) {
+      toast.error(getApiError(err, 'Failed to add task.'));
+    } finally {
+      setQuickAdding(false);
+    }
+  };
 
   const fetchTasks = useCallback(async () => {
     setLoading(true);
@@ -154,20 +174,17 @@ const TasksPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Tasks & To-Do
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Plan daily priorities with deadlines, statuses, and overdue reminders.
-          </p>
-        </div>
-        <button type="button" onClick={openCreate} className="btn-primary">
-          <Plus className="h-4 w-4" />
-          New Task
-        </button>
-      </div>
+      <PageHeader
+        icon={ListTodo}
+        title="Tasks & To-Do"
+        subtitle="Plan daily priorities with deadlines, statuses, and overdue reminders."
+        actions={
+          <button type="button" onClick={openCreate} className="btn-primary">
+            <Plus className="h-4 w-4" />
+            New Task
+          </button>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -202,6 +219,21 @@ const TasksPage = () => {
           </p>
         </div>
       </div>
+
+      {/* Quick Add */}
+      <form onSubmit={handleQuickAdd} className="card flex gap-2 p-3">
+        <input
+          type="text"
+          placeholder="Quick-add a task and press Enter..."
+          className="input flex-1 border-transparent bg-slate-50 dark:bg-slate-800/60"
+          value={quickTitle}
+          onChange={(e) => setQuickTitle(e.target.value)}
+        />
+        <button type="submit" disabled={quickAdding || !quickTitle.trim()} className="btn-primary shrink-0">
+          <Plus className="h-4 w-4" />
+          Add
+        </button>
+      </form>
 
       {/* Filters */}
       <div className="card flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
