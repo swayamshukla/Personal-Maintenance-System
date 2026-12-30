@@ -320,6 +320,28 @@ paths:
       responses:
         '200':
           description: JSON backup file
+  /problems:
+    get:
+      summary: List LeetCode, Codeforces, and custom coding solutions with code, notes, and filters
+      responses:
+        '200':
+          description: Problems list and platform statistics
+    post:
+      summary: Save a new problem solution with code and notes
+      responses:
+        '201':
+          description: Solution created
+  /problems/{id}:
+    put:
+      summary: Update a problem solution or notes
+      responses:
+        '200':
+          description: Solution updated
+    delete:
+      summary: Delete a saved problem solution
+      responses:
+        '200':
+          description: Solution deleted
 components:
   securitySchemes:
     bearerAuth:
