@@ -211,6 +211,18 @@ const DocumentsPage = () => {
     return new Date(b.uploadDate) - new Date(a.uploadDate);
   });
 
+  const totalBytes = documents.reduce((sum, d) => sum + (d.size || 0), 0);
+  const typeCounts = documents.reduce(
+    (acc, d) => {
+      const ext = getFileExtension(d.originalName);
+      acc[ext] = (acc[ext] || 0) + 1;
+      return acc;
+    },
+    { PDF: 0, DOCX: 0, PPTX: 0 }
+  );
+  const quotaBytes = 100 * 1024 * 1024; // 100 MB visual indicator
+  const storagePct = Math.min(100, Math.round((totalBytes / quotaBytes) * 100));
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -227,6 +239,34 @@ const DocumentsPage = () => {
           Upload Document
         </button>
       </div>
+
+      {/* Storage & File Type Summary */}
+      {documents.length > 0 && (
+        <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="badge bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
+              {typeCounts.PDF || 0} PDF
+            </span>
+            <span className="badge bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+              {typeCounts.DOCX || 0} DOCX
+            </span>
+            <span className="badge bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
+              {typeCounts.PPTX || 0} PPTX
+            </span>
+          </div>
+          <div className="flex w-full items-center gap-3 sm:max-w-xs">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-blue-500"
+                style={{ width: `${Math.max(2, storagePct)}%` }}
+              />
+            </div>
+            <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
+              {formatBytes(totalBytes)} / 100 MB
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="card flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
