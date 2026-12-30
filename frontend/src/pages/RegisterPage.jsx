@@ -54,14 +54,32 @@ const RegisterPage = () => {
           <span className="text-lg font-bold tracking-tight">Personal Maintenance System</span>
         </div>
 
-        <div className="relative z-10 max-w-md space-y-4">
+        <div className="relative z-10 max-w-md space-y-5">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+            <Sparkles className="h-3.5 w-3.5" />
+            Free &amp; Private Forever
+          </span>
           <h1 className="text-4xl font-bold leading-tight tracking-tight">
             Build better habits with clarity and structure.
           </h1>
           <p className="text-base text-indigo-100/90">
-            Create your private account in seconds. Your documents, photos, notes, work sessions,
-            and workouts remain completely isolated and always accessible.
+            Create your private account in seconds. Your documents, photos, notes, tasks, habits,
+            expenses, work sessions, and workouts remain completely isolated and always accessible.
           </p>
+          <ul className="space-y-2 pt-2 text-sm text-indigo-100">
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              Dark &amp; light mode with 5 custom accent palettes
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              Real-time productivity, fitness, and budget charts
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              One-click CSV exports &amp; full JSON backups
+            </li>
+          </ul>
         </div>
 
         <p className="relative z-10 text-xs text-indigo-200">
