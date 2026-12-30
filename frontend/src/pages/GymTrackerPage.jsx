@@ -15,8 +15,11 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -44,6 +47,8 @@ const WORKOUT_CATEGORIES = [
   'Flexibility',
   'Other',
 ];
+
+const PIE_COLORS = ['#10b981', '#6366f1', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
 
 const EMPTY_FORM = {
   exerciseName: '',
@@ -268,7 +273,7 @@ const GymTrackerPage = () => {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="card p-6">
           <h2 className="mb-1 text-base font-semibold text-slate-900 dark:text-white">
             Weekly Workout Duration
@@ -358,6 +363,62 @@ const GymTrackerPage = () => {
               </LineChart>
             </ResponsiveContainer>
           </div>
+        </div>
+
+        <div className="card p-6">
+          <h2 className="mb-1 text-base font-semibold text-slate-900 dark:text-white">
+            Muscle Group Split
+          </h2>
+          <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
+            Workouts by category
+          </p>
+          {!data?.categoryChart?.length ? (
+            <div className="flex h-60 items-center justify-center text-sm text-slate-400">
+              Log workouts to see split
+            </div>
+          ) : (
+            <div className="flex h-60 flex-col items-center justify-between">
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={data.categoryChart}
+                      dataKey="count"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={42}
+                      outerRadius={66}
+                      paddingAngle={3}
+                    >
+                      {data.categoryChart.map((entry, idx) => (
+                        <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: isDark ? '#0f172a' : '#ffffff',
+                        borderColor: isDark ? '#334155' : '#e2e8f0',
+                        borderRadius: '12px',
+                        fontSize: '12px',
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs">
+                {data.categoryChart.slice(0, 5).map((entry, idx) => (
+                  <span key={entry.name} className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
+                    />
+                    {entry.name} ({entry.count})
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
