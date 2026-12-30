@@ -75,6 +75,17 @@ const ExpensesPage = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
+  const [monthlyBudget, setMonthlyBudget] = useState(() => {
+    const saved = Number(localStorage.getItem('pms_monthly_budget'));
+    return saved > 0 ? saved : 1000;
+  });
+
+  const handleBudgetChange = (val) => {
+    const num = Math.max(10, Number(val) || 1000);
+    setMonthlyBudget(num);
+    localStorage.setItem('pms_monthly_budget', String(num));
+  };
+
   const fetchExpenses = useCallback(async () => {
     setLoading(true);
     try {
@@ -180,6 +191,8 @@ const ExpensesPage = () => {
   };
 
   const stats = data?.stats || { totalIncome: 0, totalExpense: 0, balance: 0, count: 0 };
+  const budgetPct = Math.min(100, Math.round((stats.totalExpense / Math.max(1, monthlyBudget)) * 100));
+  const overBudget = stats.totalExpense > monthlyBudget;
 
   return (
     <div className="space-y-6">
@@ -238,6 +251,46 @@ const ExpensesPage = () => {
           >
             {formatMoney(stats.balance)}
           </p>
+        </div>
+      </div>
+
+      {/* Budget Limit Bar */}
+      <div className="card p-5">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+              Spending Limit —{' '}
+              <span className={overBudget ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}>
+                {overBudget ? 'Over budget!' : `${budgetPct}% used`}
+              </span>
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {formatMoney(stats.totalExpense)} spent out of {formatMoney(monthlyBudget)} budget
+            </p>
+          </div>
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            Budget ($):
+            <input
+              type="number"
+              min={10}
+              step={50}
+              value={monthlyBudget}
+              onChange={(e) => handleBudgetChange(e.target.value)}
+              className="input w-28 py-1.5 text-xs"
+            />
+          </label>
+        </div>
+        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div
+            className={`h-full rounded-full transition-all duration-500 ${
+              overBudget
+                ? 'bg-rose-500'
+                : budgetPct > 75
+                ? 'bg-amber-500'
+                : 'bg-emerald-500'
+            }`}
+            style={{ width: `${budgetPct}%` }}
+          />
         </div>
       </div>
 
