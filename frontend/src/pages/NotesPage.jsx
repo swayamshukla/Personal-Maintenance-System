@@ -259,7 +259,12 @@ const NotesPage = () => {
       </div>
 
       <div className="mt-4 flex flex-col gap-0.5 border-t border-slate-100 pt-3 text-[11px] text-slate-400 dark:border-slate-800">
-        <span>Created: {formatDateTime(note.createdAt)}</span>
+        <div className="flex items-center justify-between">
+          <span>Created: {formatDateTime(note.createdAt)}</span>
+          <span className="font-medium text-indigo-500/80 dark:text-indigo-400/80">
+            {Math.max(1, Math.ceil((note.content || '').trim().split(/\s+/).filter(Boolean).length / 200))} min read
+          </span>
+        </div>
         <span>Updated: {formatDateTime(note.updatedAt)}</span>
       </div>
     </article>
