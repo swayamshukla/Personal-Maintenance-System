@@ -9,6 +9,8 @@ import {
   Image as ImageIcon,
   ListTodo,
   Plus,
+  RefreshCw,
+  Sparkles,
   StickyNote,
   Upload,
   Wallet,
@@ -26,7 +28,9 @@ import api, { getApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { formatDuration, formatRelativeTime } from '../utils/format';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { DAILY_QUOTES, getDayQuoteIndex } from '../utils/quotes';
+import { DashboardSkeleton } from '../components/Skeleton';
+import ProgressRing from '../components/ProgressRing';
 
 const ACTIVITY_META = {
   document: { icon: FileText, color: 'text-blue-600 bg-blue-50 dark:bg-blue-500/15 dark:text-blue-400' },
@@ -46,6 +50,7 @@ const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [now, setNow] = useState(() => new Date());
+  const [quoteIdx, setQuoteIdx] = useState(getDayQuoteIndex);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -135,8 +140,12 @@ const DashboardPage = () => {
   ];
 
   if (loading) {
-    return <LoadingSpinner label="Loading dashboard..." />;
+    return <DashboardSkeleton />;
   }
+
+  const dailyQuote = DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length];
+  const weeklyWorkHours = (data?.weeklyChart || []).reduce((sum, d) => sum + (d.workHours || 0), 0);
+  const weeklyWorkGoal = 20;
 
   return (
     <div className="space-y-6">
@@ -217,6 +226,54 @@ const DashboardPage = () => {
 
       {/* Extra Module Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Link to="/work-tracker" className="card p-5 hover:shadow-card-hover">
+          <ProgressRing
+            value={weeklyWorkHours}
+            max={weeklyWorkGoal}
+            size={68}
+            strokeWidth={6}
+            color="var(--accent-main, #6366f1)"
+            label="Weekly Focus Goal"
+            sublabel={`${weeklyWorkHours.toFixed(1)}h of ${weeklyWorkGoal}h target`}
+          />
+        </Link>
+
+        <Link to="/habits" className="card p-5 hover:shadow-card-hover">
+          <ProgressRing
+            value={stats.habitsDoneToday ?? 0}
+            max={Math.max(1, stats.totalHabits ?? 1)}
+            size={68}
+            strokeWidth={6}
+            color="#10b981"
+            label="Habits Today"
+            sublabel={`${stats.habitsDoneToday ?? 0} of ${stats.totalHabits ?? 0} checked in`}
+          />
+        </Link>
+
+        <div className="card flex flex-col justify-between gap-2 p-5">
+          <div className="flex items-start justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              <Sparkles className="h-3.5 w-3.5" />
+              Daily Motivation
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuoteIdx((i) => (i + 1) % DAILY_QUOTES.length)}
+              className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              title="Next quote"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <p className="text-xs italic leading-relaxed text-slate-700 dark:text-slate-200">
+            &ldquo;{dailyQuote.text}&rdquo;
+          </p>
+          <p className="text-[11px] font-medium text-slate-400">— {dailyQuote.author}</p>
+        </div>
+      </div>
+
+      {/* Live Quick Counts */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Link to="/tasks" className="card flex items-center justify-between p-4 hover:shadow-card-hover">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-500/15 dark:text-fuchsia-400">
@@ -226,21 +283,6 @@ const DashboardPage = () => {
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Pending Tasks</p>
               <p className="text-lg font-bold text-slate-900 dark:text-white">
                 {stats.pendingTasksCount ?? 0}
-              </p>
-            </div>
-          </div>
-          <ArrowUpRight className="h-4 w-4 text-slate-300" />
-        </Link>
-
-        <Link to="/habits" className="card flex items-center justify-between p-4 hover:shadow-card-hover">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
-              <Flame className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Habits Done Today</p>
-              <p className="text-lg font-bold text-slate-900 dark:text-white">
-                {stats.habitsDoneToday ?? 0} / {stats.totalHabits ?? 0}
               </p>
             </div>
           </div>
