@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Calendar,
   Clock,
+  Code2,
   Download,
   Dumbbell,
   FileText,
@@ -31,6 +32,7 @@ const TYPE_OPTIONS = [
   { key: 'habit', label: 'Habits' },
   { key: 'expense', label: 'Expenses' },
   { key: 'task', label: 'Tasks' },
+  { key: 'problem', label: 'LeetCode / CF' },
 ];
 
 const TYPE_STYLE = {
@@ -81,6 +83,12 @@ const TYPE_STYLE = {
     icon: ListTodo,
     badge: 'bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300',
     dot: 'bg-fuchsia-500',
+  },
+  problem: {
+    label: 'Coding',
+    icon: Code2,
+    badge: 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
+    dot: 'bg-sky-500',
   },
 };
 

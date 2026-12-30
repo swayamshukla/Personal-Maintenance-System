@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Clock,
+  Code2,
   Dumbbell,
   FileText,
   Flame,
@@ -37,6 +38,7 @@ const NAV_ITEMS = [
   { to: '/tasks', label: 'Tasks', icon: ListTodo },
   { to: '/work-tracker', label: 'Work Tracker', icon: Clock },
   { to: '/gym-tracker', label: 'Gym Tracker', icon: Dumbbell },
+  { to: '/coding', label: 'LeetCode / CF', icon: Code2 },
   { to: '/habits', label: 'Daily Habits', icon: Flame },
   { to: '/expenses', label: 'Expenses', icon: Wallet },
   { to: '/history', label: 'Activity History', icon: History },

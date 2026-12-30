@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
   Clock,
+  Code2,
   Dumbbell,
   FileText,
   Flame,
@@ -41,6 +42,7 @@ const ACTIVITY_META = {
   habit: { icon: Flame, color: 'text-orange-600 bg-orange-50 dark:bg-orange-500/15 dark:text-orange-400' },
   expense: { icon: Wallet, color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-500/15 dark:text-cyan-400' },
   task: { icon: ListTodo, color: 'text-fuchsia-600 bg-fuchsia-50 dark:bg-fuchsia-500/15 dark:text-fuchsia-400' },
+  problem: { icon: Code2, color: 'text-sky-600 bg-sky-50 dark:bg-sky-500/15 dark:text-sky-400' },
 };
 
 const DashboardPage = () => {
@@ -273,7 +275,22 @@ const DashboardPage = () => {
       </div>
 
       {/* Live Quick Counts */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Link to="/coding" className="card flex items-center justify-between p-4 hover:shadow-card-hover">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
+              <Code2 className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">LeetCode / CF</p>
+              <p className="text-lg font-bold text-slate-900 dark:text-white">
+                {stats.totalProblems ?? 0} solved
+              </p>
+            </div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 text-slate-300" />
+        </Link>
+
         <Link to="/tasks" className="card flex items-center justify-between p-4 hover:shadow-card-hover">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-fuchsia-50 text-fuchsia-600 dark:bg-fuchsia-500/15 dark:text-fuchsia-400">

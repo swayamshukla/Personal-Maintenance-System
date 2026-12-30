@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  Code2,
   Dumbbell,
   FileText,
   Flame,
@@ -21,6 +22,7 @@ const TYPE_ICON = {
   habit: Flame,
   expense: Wallet,
   task: ListTodo,
+  problem: Code2,
 };
 
 const CommandPalette = ({ open, onClose }) => {
