@@ -6,6 +6,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
+import PageHeader from '../components/PageHeader';
 
 const HABIT_CATEGORIES = ['All', 'Health', 'Fitness', 'Learning', 'Productivity', 'Mindfulness', 'Personal'];
 const FORM_CATEGORIES = HABIT_CATEGORIES.slice(1);
@@ -122,22 +123,28 @@ const HabitsPage = () => {
   const days = data?.days || [];
   const habits = data?.habits || [];
 
+  const last28Keys = Array.from({ length: 28 }, (_, idx) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (27 - idx));
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  });
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Daily Habits
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Build consistency with daily check-ins, weekly targets, and streak tracking.
-          </p>
-        </div>
-        <button type="button" onClick={openCreate} className="btn-primary">
-          <Plus className="h-4 w-4" />
-          New Habit
-        </button>
-      </div>
+      <PageHeader
+        icon={Flame}
+        title="Daily Habits"
+        subtitle="Build consistency with daily check-ins, weekly targets, and streak tracking."
+        actions={
+          <button type="button" onClick={openCreate} className="btn-primary">
+            <Plus className="h-4 w-4" />
+            New Habit
+          </button>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -319,6 +326,52 @@ const HabitsPage = () => {
             </table>
           </div>
         </div>
+      )}
+
+      {/* 28-Day Consistency Heatmap */}
+      {habits.length > 0 && (
+        <section className="card p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                28-Day Consistency Heatmap
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Visual completion history over the last 4 weeks
+              </p>
+            </div>
+            <span className="text-[11px] font-medium text-slate-400">4 weeks ago → Today</span>
+          </div>
+          <div className="space-y-3">
+            {habits.map((h) => {
+              const set = new Set(h.completedDates || []);
+              return (
+                <div key={`heat-${h._id}`} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+                  <span className="w-40 shrink-0 truncate text-xs font-medium text-slate-700 dark:text-slate-300">
+                    {h.title}
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    {last28Keys.map((key) => {
+                      const done = set.has(key);
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => handleToggleDay(h, key)}
+                          title={`${h.title} · ${key}${done ? ' (done)' : ''}`}
+                          className={`h-4 w-4 rounded-sm transition-transform hover:scale-125 ${
+                            done ? '' : 'bg-slate-100 dark:bg-slate-800'
+                          }`}
+                          style={done ? { backgroundColor: h.color } : undefined}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       <Modal
