@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Calendar,
   Clock,
+  Download,
   Dumbbell,
   FileText,
   Flame,
@@ -15,7 +16,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { getApiError } from '../api/client';
-import { formatDateTime } from '../utils/format';
+import { formatDateTime, toDateInputValue } from '../utils/format';
+import { downloadCsv } from '../utils/exportCsv';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 
@@ -124,19 +126,44 @@ const ActivityHistoryPage = () => {
     setEndDate('');
   };
 
+  const handleExportCsv = () => {
+    if (!activities.length) {
+      toast.error('No activity entries to export.');
+      return;
+    }
+    downloadCsv(
+      `pms-activity-history-${toDateInputValue()}.csv`,
+      ['Title', 'Type', 'Action', 'Description', 'Occurred At'],
+      activities.map((a) => [
+        a.title,
+        a.type,
+        a.action,
+        a.description || '',
+        a.occurredAt ? new Date(a.occurredAt).toISOString() : '',
+      ])
+    );
+    toast.success('Activity history exported to CSV.');
+  };
+
   const hasFilters = type !== 'all' || search.trim() || startDate || endDate;
   const totalAll = Object.values(typeCounts).reduce((sum, n) => sum + (n || 0), 0);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Activity History
-        </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Centralized chronological log of your documents, photos, notes, work sessions, and
-          workouts.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Activity History
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Centralized chronological log of your documents, photos, notes, work sessions, and
+            workouts.
+          </p>
+        </div>
+        <button type="button" onClick={handleExportCsv} className="btn-secondary">
+          <Download className="h-4 w-4" />
+          Export CSV
+        </button>
       </div>
 
       {/* Filters */}
