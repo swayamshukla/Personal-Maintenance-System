@@ -48,6 +48,7 @@ const listActivities = asyncHandler(async (req, res) => {
     habit: 0,
     expense: 0,
     task: 0,
+    problem: 0,
   };
   for (const row of countsAgg) {
     if (row._id in typeCounts) typeCounts[row._id] = row.count;

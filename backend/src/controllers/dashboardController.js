@@ -7,6 +7,7 @@ const { Activity } = require('../models/Activity');
 const { Habit } = require('../models/Habit');
 const { Expense } = require('../models/Expense');
 const { Task } = require('../models/Task');
+const { Problem } = require('../models/Problem');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { getLast7DayKeys, formatLocalDateKey } = require('../utils/helpers');
 
@@ -27,6 +28,7 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
     habitsList,
     expenseTotals,
     pendingTasksCount,
+    totalProblems,
   ] = await Promise.all([
     Document.countDocuments({ user: userId }),
     Picture.countDocuments({ user: userId }),
@@ -52,6 +54,7 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
       { $group: { _id: '$type', total: { $sum: '$amount' } } },
     ]),
     Task.countDocuments({ user: userId, status: { $ne: 'done' } }),
+    Problem.countDocuments({ user: userId }),
   ]);
 
   const todayKey = formatLocalDateKey(new Date());
@@ -139,6 +142,7 @@ const getDashboardSummary = asyncHandler(async (req, res) => {
       totalHabits,
       netBalance,
       pendingTasksCount,
+      totalProblems,
     },
     weeklyChart,
     workByCategory,

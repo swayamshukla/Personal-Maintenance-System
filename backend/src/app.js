@@ -20,6 +20,7 @@ const expenseRoutes = require('./routes/expenseRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const exportRoutes = require('./routes/exportRoutes');
+const problemRoutes = require('./routes/problemRoutes');
 const { mongoSanitize } = require('./middleware/security');
 
 const app = express();
@@ -90,6 +91,7 @@ app.use('/api/expenses', expenseRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/export', exportRoutes);
+app.use('/api/problems', problemRoutes);
 
 // 404 & Central Error Handler
 app.use(notFound);

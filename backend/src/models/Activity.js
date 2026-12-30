@@ -1,6 +1,16 @@
 const mongoose = require('mongoose');
 
-const ACTIVITY_TYPES = ['document', 'picture', 'note', 'work', 'gym', 'habit', 'expense', 'task'];
+const ACTIVITY_TYPES = [
+  'document',
+  'picture',
+  'note',
+  'work',
+  'gym',
+  'habit',
+  'expense',
+  'task',
+  'problem',
+];
 
 const activitySchema = new mongoose.Schema(
   {

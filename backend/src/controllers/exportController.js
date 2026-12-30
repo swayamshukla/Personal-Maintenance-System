@@ -6,13 +6,14 @@ const { Workout } = require('../models/Workout');
 const { Habit } = require('../models/Habit');
 const { Expense } = require('../models/Expense');
 const { Task } = require('../models/Task');
+const { Problem } = require('../models/Problem');
 const { Activity } = require('../models/Activity');
 const { asyncHandler } = require('../middleware/errorHandler');
 
 const exportUserDataJson = asyncHandler(async (req, res) => {
   const userId = req.user._id;
 
-  const [documents, pictures, notes, workSessions, workouts, habits, expenses, tasks, activities] =
+  const [documents, pictures, notes, workSessions, workouts, habits, expenses, tasks, problems, activities] =
     await Promise.all([
       Document.find({ user: userId }).select('-storageKey -__v').sort({ createdAt: -1 }),
       Picture.find({ user: userId }).select('-storageKey -__v').sort({ createdAt: -1 }),
@@ -22,6 +23,7 @@ const exportUserDataJson = asyncHandler(async (req, res) => {
       Habit.find({ user: userId }).select('-__v').sort({ createdAt: -1 }),
       Expense.find({ user: userId }).select('-__v').sort({ date: -1 }),
       Task.find({ user: userId }).select('-__v').sort({ createdAt: -1 }),
+      Problem.find({ user: userId }).select('-__v').sort({ solvedAt: -1 }),
       Activity.find({ user: userId }).select('-__v').sort({ occurredAt: -1 }).limit(500),
     ]);
 
@@ -42,6 +44,7 @@ const exportUserDataJson = asyncHandler(async (req, res) => {
       habits: habits.length,
       expenses: expenses.length,
       tasks: tasks.length,
+      problems: problems.length,
       activities: activities.length,
     },
     data: {
@@ -53,6 +56,7 @@ const exportUserDataJson = asyncHandler(async (req, res) => {
       habits,
       expenses,
       tasks,
+      problems,
       activities,
     },
   };

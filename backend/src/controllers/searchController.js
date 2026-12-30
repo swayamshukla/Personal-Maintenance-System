@@ -5,6 +5,7 @@ const { Workout } = require('../models/Workout');
 const { Habit } = require('../models/Habit');
 const { Expense } = require('../models/Expense');
 const { Task } = require('../models/Task');
+const { Problem } = require('../models/Problem');
 const { asyncHandler } = require('../middleware/errorHandler');
 const { escapeRegex } = require('../utils/helpers');
 
@@ -21,7 +22,7 @@ const globalSearch = asyncHandler(async (req, res) => {
   const rx = new RegExp(escapeRegex(q), 'i');
   const userId = req.user._id;
 
-  const [docs, pics, notes, workouts, habits, expenses, tasks] = await Promise.all([
+  const [docs, pics, notes, workouts, habits, expenses, tasks, problems] = await Promise.all([
     Document.find({ user: userId, $or: [{ title: rx }, { description: rx }, { originalName: rx }] })
       .limit(5)
       .select('title category originalName'),
@@ -43,6 +44,9 @@ const globalSearch = asyncHandler(async (req, res) => {
     Task.find({ user: userId, $or: [{ title: rx }, { description: rx }, { category: rx }] })
       .limit(5)
       .select('title priority status category'),
+    Problem.find({ user: userId, $or: [{ title: rx }, { problemId: rx }, { notes: rx }, { topics: rx }] })
+      .limit(5)
+      .select('title platform problemId difficulty rating language'),
   ]);
 
   const results = [
@@ -94,6 +98,13 @@ const globalSearch = asyncHandler(async (req, res) => {
       title: t.title,
       subtitle: `${t.priority} priority · ${t.status.replace('_', ' ')}`,
       route: '/tasks',
+    })),
+    ...problems.map((p) => ({
+      id: p._id,
+      type: 'problem',
+      title: `${p.problemId ? `${p.problemId}. ` : ''}${p.title}`,
+      subtitle: `${p.platform} · ${p.language}${p.rating ? ` · ${p.rating}` : ` · ${p.difficulty}`}`,
+      route: '/coding',
     })),
   ];
 
